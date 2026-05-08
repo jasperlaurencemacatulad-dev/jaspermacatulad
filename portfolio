@@ -1,0 +1,734 @@
+mport { useState, useEffect } from “react”;
+
+const GOOGLE_FONTS = `@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap');`;
+
+const projects = [
+{
+id: 1,
+title: “Ground Floor”,
+subtitle: “Vol. 01”,
+type: “Photography”,
+series: “Ground Floor”,
+description: “A documentary portrait series chronicling up-and-coming New Yorkers — the people building something before anyone’s watching.”,
+year: “2024–”,
+cover: “https://picsum.photos/seed/gf1/800/1000”,
+images: [
+“https://picsum.photos/seed/gf1/800/1000”,
+“https://picsum.photos/seed/gf2/800/1000”,
+“https://picsum.photos/seed/gf3/900/700”,
+“https://picsum.photos/seed/gf4/800/1000”,
+],
+},
+{
+id: 2,
+title: “Available Light”,
+subtitle: “Editorial”,
+type: “Photography”,
+series: “Editorial”,
+description: “Fashion and portrait work shot entirely in natural light. No flash, no studio — just the city and whatever the sky gives you.”,
+year: “2024”,
+cover: “https://picsum.photos/seed/al1/800/1000”,
+images: [
+“https://picsum.photos/seed/al1/800/1000”,
+“https://picsum.photos/seed/al2/900/700”,
+“https://picsum.photos/seed/al3/800/1000”,
+],
+},
+{
+id: 3,
+title: “Everywhere at Once”,
+subtitle: “Street”,
+type: “Photography”,
+series: “Street”,
+description: “New York on foot. The texture of the city — its corners, its faces, its light at 6pm in October.”,
+year: “2023–”,
+cover: “https://picsum.photos/seed/eo1/900/700”,
+images: [
+“https://picsum.photos/seed/eo1/900/700”,
+“https://picsum.photos/seed/eo2/800/1000”,
+“https://picsum.photos/seed/eo3/900/700”,
+“https://picsum.photos/seed/eo4/800/1000”,
+“https://picsum.photos/seed/eo5/900/700”,
+],
+},
+{
+id: 4,
+title: “Secondary Market”,
+subtitle: “Short Film”,
+type: “Film”,
+series: “Film”,
+description: “A short commercial-narrative hybrid for an independent bag brand. Shot and directed in one day across lower Manhattan.”,
+year: “2024”,
+cover: “https://picsum.photos/seed/sm1/900/600”,
+images: [
+“https://picsum.photos/seed/sm1/900/600”,
+“https://picsum.photos/seed/sm2/900/600”,
+],
+},
+{
+id: 5,
+title: “Year in Frames”,
+subtitle: “Vlog”,
+type: “Video”,
+series: “Video”,
+description: “A running video diary of the year — walks, trips, moments, and what it actually looks like to make work in New York.”,
+year: “2024”,
+cover: “https://picsum.photos/seed/yf1/900/600”,
+images: [
+“https://picsum.photos/seed/yf1/900/600”,
+“https://picsum.photos/seed/yf2/900/600”,
+],
+},
+{
+id: 6,
+title: “Close Range”,
+subtitle: “Editorial”,
+type: “Photography”,
+series: “Editorial”,
+description: “Tight framing, intentional grain, faces that hold something back. An editorial study in proximity.”,
+year: “2023”,
+cover: “https://picsum.photos/seed/cr1/800/1000”,
+images: [
+“https://picsum.photos/seed/cr1/800/1000”,
+“https://picsum.photos/seed/cr2/800/1000”,
+“https://picsum.photos/seed/cr3/900/700”,
+],
+},
+];
+
+const SERIES = [“All”, “Ground Floor”, “Editorial”, “Street”, “Film”, “Video”];
+const TYPES = [“All”, “Photography”, “Film”, “Video”];
+
+const styles = `
+${GOOGLE_FONTS}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+–bg: #F5F3EE;
+–ink: #191917;
+–ink-light: #6B6B62;
+–accent: #B85C38;
+–rule: #D9D7D0;
+–white: #FDFCF9;
+–font-display: ‘Cormorant Garamond’, Georgia, serif;
+–font-body: ‘DM Sans’, sans-serif;
+}
+
+body { background: var(–bg); color: var(–ink); font-family: var(–font-body); }
+
+.site-wrap {
+min-height: 100vh;
+background: var(–bg);
+}
+
+/* HEADER */
+header {
+display: flex;
+align-items: flex-end;
+justify-content: space-between;
+padding: 2rem 2.5rem 1.25rem;
+border-bottom: 1px solid var(–rule);
+position: sticky;
+top: 0;
+background: var(–bg);
+z-index: 100;
+}
+
+.logo {
+font-family: var(–font-display);
+font-size: 1.5rem;
+font-weight: 300;
+letter-spacing: 0.04em;
+color: var(–ink);
+line-height: 1;
+}
+
+.logo span {
+color: var(–accent);
+font-style: italic;
+}
+
+nav {
+display: flex;
+align-items: center;
+gap: 2rem;
+font-size: 0.72rem;
+font-weight: 400;
+letter-spacing: 0.12em;
+text-transform: uppercase;
+}
+
+nav button {
+background: none;
+border: none;
+font-family: var(–font-body);
+font-size: 0.72rem;
+letter-spacing: 0.12em;
+text-transform: uppercase;
+color: var(–ink-light);
+cursor: pointer;
+padding: 0;
+transition: color 0.2s;
+}
+
+nav button.active, nav button:hover { color: var(–ink); }
+
+nav button.contact {
+color: var(–accent);
+font-weight: 500;
+}
+
+/* HERO */
+.hero {
+padding: 4rem 2.5rem 2.5rem;
+display: flex;
+flex-direction: column;
+gap: 0.5rem;
+border-bottom: 1px solid var(–rule);
+}
+
+.hero-eyebrow {
+font-size: 0.7rem;
+letter-spacing: 0.18em;
+text-transform: uppercase;
+color: var(–ink-light);
+font-family: var(–font-body);
+}
+
+.hero-title {
+font-family: var(–font-display);
+font-size: clamp(3rem, 7vw, 5.5rem);
+font-weight: 300;
+line-height: 0.95;
+color: var(–ink);
+letter-spacing: -0.01em;
+}
+
+.hero-title em {
+font-style: italic;
+color: var(–accent);
+}
+
+.hero-sub {
+margin-top: 0.75rem;
+font-size: 0.78rem;
+color: var(–ink-light);
+letter-spacing: 0.04em;
+max-width: 320px;
+line-height: 1.6;
+}
+
+/* FILTER BAR */
+.filter-bar {
+padding: 1.25rem 2.5rem;
+display: flex;
+align-items: center;
+justify-content: space-between;
+border-bottom: 1px solid var(–rule);
+gap: 1rem;
+flex-wrap: wrap;
+}
+
+.filter-group {
+display: flex;
+align-items: center;
+gap: 0.25rem;
+}
+
+.filter-label {
+font-size: 0.65rem;
+letter-spacing: 0.14em;
+text-transform: uppercase;
+color: var(–ink-light);
+margin-right: 0.75rem;
+}
+
+.filter-btn {
+background: none;
+border: 1px solid transparent;
+border-radius: 2px;
+font-family: var(–font-body);
+font-size: 0.7rem;
+letter-spacing: 0.08em;
+text-transform: uppercase;
+color: var(–ink-light);
+cursor: pointer;
+padding: 0.3rem 0.65rem;
+transition: all 0.15s;
+}
+
+.filter-btn:hover { color: var(–ink); border-color: var(–rule); }
+
+.filter-btn.active {
+color: var(–white);
+background: var(–ink);
+border-color: var(–ink);
+}
+
+.view-toggle {
+display: flex;
+gap: 0.5rem;
+align-items: center;
+}
+
+.view-toggle-label {
+font-size: 0.65rem;
+letter-spacing: 0.14em;
+text-transform: uppercase;
+color: var(–ink-light);
+}
+
+.toggle-btn {
+background: none;
+border: 1px solid var(–rule);
+border-radius: 2px;
+font-family: var(–font-body);
+font-size: 0.65rem;
+letter-spacing: 0.08em;
+text-transform: uppercase;
+color: var(–ink-light);
+cursor: pointer;
+padding: 0.3rem 0.6rem;
+transition: all 0.15s;
+}
+
+.toggle-btn.active {
+background: var(–ink);
+color: var(–white);
+border-color: var(–ink);
+}
+
+/* GRID */
+.grid-container {
+padding: 2rem 2.5rem 4rem;
+}
+
+.portfolio-grid {
+display: grid;
+gap: 1.5rem;
+}
+
+.portfolio-grid.view-grid {
+grid-template-columns: repeat(3, 1fr);
+}
+
+.portfolio-grid.view-list {
+grid-template-columns: 1fr;
+gap: 0;
+}
+
+/* GRID CARD */
+.card {
+cursor: pointer;
+position: relative;
+overflow: hidden;
+background: var(–white);
+}
+
+.card-img-wrap {
+position: relative;
+overflow: hidden;
+}
+
+.view-grid .card-img-wrap { aspect-ratio: 4/5; }
+.view-grid .card:nth-child(3n+2) .card-img-wrap { aspect-ratio: 4/3; margin-top: 2.5rem; }
+
+.card-img-wrap img {
+width: 100%;
+height: 100%;
+object-fit: cover;
+display: block;
+transition: transform 0.5s ease;
+filter: grayscale(8%);
+}
+
+.card:hover .card-img-wrap img { transform: scale(1.03); }
+
+.card-meta {
+padding: 0.75rem 0 0;
+}
+
+.card-type {
+font-size: 0.62rem;
+letter-spacing: 0.14em;
+text-transform: uppercase;
+color: var(–accent);
+font-family: var(–font-body);
+}
+
+.card-title {
+font-family: var(–font-display);
+font-size: 1.2rem;
+font-weight: 400;
+line-height: 1.1;
+color: var(–ink);
+margin-top: 0.15rem;
+}
+
+.card-year {
+font-size: 0.65rem;
+color: var(–ink-light);
+margin-top: 0.25rem;
+letter-spacing: 0.06em;
+}
+
+/* LIST CARD */
+.view-list .card {
+display: grid;
+grid-template-columns: 180px 1fr;
+gap: 1.5rem;
+border-top: 1px solid var(–rule);
+padding: 1.5rem 0;
+background: none;
+align-items: start;
+}
+
+.view-list .card:last-child { border-bottom: 1px solid var(–rule); }
+
+.view-list .card-img-wrap {
+aspect-ratio: 4/3;
+}
+
+.view-list .card-meta {
+padding: 0;
+display: flex;
+flex-direction: column;
+justify-content: center;
+gap: 0.25rem;
+}
+
+.view-list .card-title {
+font-size: 1.8rem;
+font-weight: 300;
+}
+
+.list-desc {
+font-size: 0.78rem;
+color: var(–ink-light);
+line-height: 1.6;
+max-width: 480px;
+margin-top: 0.5rem;
+}
+
+.view-list .card-arrow {
+display: inline-block;
+font-size: 0.7rem;
+letter-spacing: 0.12em;
+text-transform: uppercase;
+color: var(–accent);
+margin-top: 0.75rem;
+}
+
+/* EMPTY */
+.empty-state {
+text-align: center;
+padding: 5rem 2rem;
+font-family: var(–font-display);
+font-size: 1.5rem;
+font-style: italic;
+color: var(–ink-light);
+}
+
+/* PROJECT MODAL */
+.modal-overlay {
+position: fixed;
+inset: 0;
+background: rgba(25,25,23,0.92);
+z-index: 1000;
+overflow-y: auto;
+opacity: 0;
+animation: fadeIn 0.3s forwards;
+}
+
+@keyframes fadeIn { to { opacity: 1; } }
+
+.modal-inner {
+max-width: 900px;
+margin: 0 auto;
+padding: 4rem 2.5rem;
+color: var(–white);
+}
+
+.modal-close {
+position: sticky;
+top: 1.5rem;
+float: right;
+background: none;
+border: 1px solid rgba(255,255,255,0.25);
+color: var(–white);
+font-family: var(–font-body);
+font-size: 0.65rem;
+letter-spacing: 0.14em;
+text-transform: uppercase;
+padding: 0.4rem 0.8rem;
+cursor: pointer;
+border-radius: 2px;
+transition: all 0.15s;
+z-index: 10;
+}
+
+.modal-close:hover { background: rgba(255,255,255,0.1); }
+
+.modal-header {
+clear: both;
+padding-top: 0.5rem;
+margin-bottom: 2.5rem;
+border-bottom: 1px solid rgba(255,255,255,0.15);
+padding-bottom: 1.5rem;
+}
+
+.modal-eyebrow {
+font-size: 0.65rem;
+letter-spacing: 0.18em;
+text-transform: uppercase;
+color: var(–accent);
+margin-bottom: 0.5rem;
+}
+
+.modal-title {
+font-family: var(–font-display);
+font-size: clamp(2.5rem, 6vw, 4rem);
+font-weight: 300;
+line-height: 0.95;
+letter-spacing: -0.01em;
+margin-bottom: 1rem;
+}
+
+.modal-title em { font-style: italic; color: rgba(255,255,255,0.5); }
+
+.modal-desc {
+font-size: 0.82rem;
+line-height: 1.7;
+color: rgba(255,255,255,0.65);
+max-width: 520px;
+}
+
+.modal-gallery {
+display: grid;
+grid-template-columns: repeat(2, 1fr);
+gap: 0.75rem;
+}
+
+.modal-gallery img {
+width: 100%;
+height: auto;
+display: block;
+object-fit: cover;
+}
+
+.modal-gallery img:first-child {
+grid-column: 1 / -1;
+aspect-ratio: 16/9;
+object-fit: cover;
+}
+
+/* FOOTER */
+footer {
+border-top: 1px solid var(–rule);
+padding: 1.5rem 2.5rem;
+display: flex;
+align-items: center;
+justify-content: space-between;
+font-size: 0.65rem;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+color: var(–ink-light);
+}
+
+footer a {
+color: var(–ink-light);
+text-decoration: none;
+transition: color 0.15s;
+}
+
+footer a:hover { color: var(–accent); }
+
+/* count badge */
+.count-badge {
+font-size: 0.62rem;
+letter-spacing: 0.06em;
+color: var(–ink-light);
+padding: 2px 6px;
+border: 1px solid var(–rule);
+border-radius: 20px;
+margin-left: 0.4rem;
+}
+`;
+
+export default function Portfolio() {
+const [activeFilter, setActiveFilter] = useState(“All”);
+const [filterMode, setFilterMode] = useState(“series”); // “series” | “type”
+const [viewMode, setViewMode] = useState(“grid”); // “grid” | “list”
+const [selected, setSelected] = useState(null);
+
+const filters = filterMode === “series” ? SERIES : TYPES;
+
+const filtered = projects.filter((p) => {
+if (activeFilter === “All”) return true;
+return filterMode === “series”
+? p.series === activeFilter
+: p.type === activeFilter;
+});
+
+useEffect(() => {
+setActiveFilter(“All”);
+}, [filterMode]);
+
+useEffect(() => {
+if (selected) {
+document.body.style.overflow = “hidden”;
+} else {
+document.body.style.overflow = “”;
+}
+return () => { document.body.style.overflow = “”; };
+}, [selected]);
+
+return (
+<>
+<style>{styles}</style>
+<div className="site-wrap">
+{/* HEADER */}
+<header>
+<div className="logo">Jasper<span>.</span></div>
+<nav>
+<button className="active">Work</button>
+<button>About</button>
+<button>Ground Floor</button>
+<button className="contact">Contact</button>
+</nav>
+</header>
+
+```
+{/* HERO */}
+<div className="hero">
+<p className="hero-eyebrow">New York City — Photography & Film</p>
+<h1 className="hero-title">
+Visual<br /><em>Work</em>
+</h1>
+<p className="hero-sub">
+Editorial photography, documentary portraiture, and film.
+Based in New York.
+</p>
+</div>
+
+{/* FILTER BAR */}
+<div className="filter-bar">
+<div className="filter-group">
+<span className="filter-label">View by</span>
+<button
+className={`toggle-btn ${filterMode === "series" ? "active" : ""}`}
+onClick={() => setFilterMode("series")}
+>Series</button>
+<button
+className={`toggle-btn ${filterMode === "type" ? "active" : ""}`}
+onClick={() => setFilterMode("type")}
+>Medium</button>
+</div>
+
+<div className="filter-group">
+{filters.map((f) => {
+const count = f === "All"
+? projects.length
+: projects.filter((p) =>
+filterMode === "series" ? p.series === f : p.type === f
+).length;
+return (
+<button
+key={f}
+className={`filter-btn ${activeFilter === f ? "active" : ""}`}
+onClick={() => setActiveFilter(f)}
+>
+{f}
+{f !== "All" && (
+<span className="count-badge">{count}</span>
+)}
+</button>
+);
+})}
+</div>
+
+<div className="view-toggle">
+<span className="view-toggle-label">Layout</span>
+<button
+className={`toggle-btn ${viewMode === "grid" ? "active" : ""}`}
+onClick={() => setViewMode("grid")}
+>Grid</button>
+<button
+className={`toggle-btn ${viewMode === "list" ? "active" : ""}`}
+onClick={() => setViewMode("list")}
+>List</button>
+</div>
+</div>
+
+{/* GRID */}
+<div className="grid-container">
+{filtered.length === 0 ? (
+<div className="empty-state">No projects yet in this category.</div>
+) : (
+<div className={`portfolio-grid view-${viewMode}`}>
+{filtered.map((project) => (
+<div
+key={project.id}
+className="card"
+onClick={() => setSelected(project)}
+>
+<div className="card-img-wrap">
+<img src={project.cover} alt={project.title} />
+</div>
+<div className="card-meta">
+<div className="card-type">{project.series} — {project.type}</div>
+<div className="card-title">{project.title}</div>
+{viewMode === "list" && (
+<p className="list-desc">{project.description}</p>
+)}
+<div className="card-year">{project.year}</div>
+{viewMode === "list" && (
+<span className="card-arrow">View project →</span>
+)}
+</div>
+</div>
+))}
+</div>
+)}
+</div>
+
+{/* FOOTER */}
+<footer>
+<span>© {new Date().getFullYear()} Jasper</span>
+<span>New York City</span>
+<span>
+<a href="#">Instagram</a> &nbsp;/&nbsp; <a href="#">@groundfloormag</a>
+</span>
+</footer>
+</div>
+
+{/* PROJECT MODAL */}
+{selected && (
+<div className="modal-overlay" onClick={(e) => {
+if (e.target.classList.contains("modal-overlay")) setSelected(null);
+}}>
+<div className="modal-inner">
+<button className="modal-close" onClick={() => setSelected(null)}>
+✕ Close
+</button>
+<div className="modal-header">
+<div className="modal-eyebrow">{selected.series} — {selected.type} — {selected.year}</div>
+<h2 className="modal-title">
+{selected.title} <em>{selected.subtitle}</em>
+</h2>
+<p className="modal-desc">{selected.description}</p>
+</div>
+<div className="modal-gallery">
+{selected.images.map((src, i) => (
+<img key={i} src={src} alt={`${selected.title} ${i + 1}`} />
+))}
+</div>
+</div>
+</div>
+)}
+</>
+```
+
+);
+}
